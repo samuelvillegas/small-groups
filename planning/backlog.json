@@ -1,0 +1,1903 @@
+{
+  "unit": "story points (1 point = 1 hour)",
+  "spec_dir": "docs/spec/",
+  "milestones": [
+    {
+      "id": "M0",
+      "title": "M0 · Foundation: staff can log in",
+      "deliverable": "The church's admin opens the app on staging, logs in with email + 6-digit code, sees Perfil y sesiones and can log out.",
+      "done": "The seeded admin logs in on staging over HTTPS with a code from a real email; CI green; backups running.",
+      "points": 82
+    },
+    {
+      "id": "M1",
+      "title": "M1 · Admin: set up groups and leaders",
+      "deliverable": "The admin creates and edits every group (photo, leaders by email), archives groups, manages staff and church settings. Leaders can log in.",
+      "done": "All real groups and leaders are loaded on staging and each leader can log in.",
+      "points": 53
+    },
+    {
+      "id": "M2",
+      "title": "M2 · Leader: schedule meetings and take attendance",
+      "deliverable": "A leader schedules weekly and special meetings, manages the people in the group and takes attendance tap by tap on the phone. Asistentes help with attendance.",
+      "done": "A leader runs a real meeting on staging and records attendance without the link.",
+      "points": 84
+    },
+    {
+      "id": "M3",
+      "title": "M3 · Participants mark themselves (link + QR)",
+      "deliverable": "During a meeting, participants scan the QR or open the WhatsApp link, pick their name and mark; first-time visitors register; phones remember them. The leader sees it live.",
+      "done": "In a real meeting, people mark by QR and link and the leader's counter updates live.",
+      "points": 47
+    },
+    {
+      "id": "M4",
+      "title": "M4 · Follow-up and stats",
+      "deliverable": "Leaders see who hasn't come in a while (Te extrañamos) and reach them by WhatsApp; admins see group health and attendance stats.",
+      "done": "Every number on the canvas comes from real data and matches doc 04 §6.",
+      "points": 31
+    },
+    {
+      "id": "M5",
+      "title": "M5 · Installable PWA that works offline",
+      "deliverable": "Staff install the app on Android and iPhone; attendance keeps working through a Wi-Fi drop; accessible and fast.",
+      "done": "Installable on Android and iOS; offline taps sync; a11y and Lighthouse audits pass.",
+      "points": 35
+    },
+    {
+      "id": "M6",
+      "title": "M6 · Pilot and go-live",
+      "deliverable": "2–3 real groups use the app every week for 3 weeks; then all groups go live in production.",
+      "done": "Pilot groups use it weekly without help; production live for all groups.",
+      "points": 37
+    }
+  ],
+  "tasks": [
+    {
+      "id": "M0-01",
+      "milestone": "M0",
+      "title": "Create SvelteKit 2 + TypeScript project",
+      "points": 2,
+      "labels": [
+        "type:infra",
+        "area:platform"
+      ],
+      "depends_on": [],
+      "acceptance": [
+        "SvelteKit 2 / Svelte 5, TypeScript strict, adapter-node",
+        "ESLint + Prettier + svelte-check scripts",
+        "README with local setup"
+      ],
+      "spec": "01 §3"
+    },
+    {
+      "id": "M0-02",
+      "milestone": "M0",
+      "title": "Tailwind v4 theme, fonts and base styles",
+      "points": 3,
+      "labels": [
+        "type:feature",
+        "area:design-system"
+      ],
+      "depends_on": [
+        "M0-01"
+      ],
+      "acceptance": [
+        "@theme tokens + disp/ser/mic utilities from doc 05 §5",
+        "Fontsource fonts self-hosted, no Google Fonts calls",
+        "Motion keyframes copied, disabled under prefers-reduced-motion"
+      ],
+      "spec": "05 §2–§7"
+    },
+    {
+      "id": "M0-03",
+      "milestone": "M0",
+      "title": "Local dev with Docker Compose",
+      "points": 2,
+      "labels": [
+        "type:infra",
+        "area:platform"
+      ],
+      "depends_on": [
+        "M0-01"
+      ],
+      "acceptance": [
+        "docker-compose: app + PostgreSQL 18 + uploads volume",
+        ".env.example with every variable from doc 01 §5"
+      ],
+      "spec": "01 §5"
+    },
+    {
+      "id": "M0-04",
+      "milestone": "M0",
+      "title": "Production Dockerfile and /healthz",
+      "points": 3,
+      "labels": [
+        "type:infra",
+        "area:platform"
+      ],
+      "depends_on": [
+        "M0-01",
+        "M0-10"
+      ],
+      "acceptance": [
+        "Multi-stage Node 24 image",
+        "Runs drizzle-kit migrate before the server starts",
+        "/healthz checks the DB connection"
+      ],
+      "spec": "01 §6"
+    },
+    {
+      "id": "M0-05",
+      "milestone": "M0",
+      "title": "CI: lint, typecheck and tests on pull requests",
+      "points": 3,
+      "labels": [
+        "type:infra",
+        "area:platform"
+      ],
+      "depends_on": [
+        "M0-01"
+      ],
+      "acceptance": [
+        "GitHub Actions with a Postgres service container",
+        "Runs lint, svelte-check, Vitest, Playwright (--trace off)"
+      ],
+      "spec": "01 §6"
+    },
+    {
+      "id": "M0-06",
+      "milestone": "M0",
+      "title": "CD: build image to GHCR and deploy via Coolify",
+      "points": 2,
+      "labels": [
+        "type:infra",
+        "area:platform"
+      ],
+      "depends_on": [
+        "M0-04",
+        "M0-05",
+        "M0-07"
+      ],
+      "acceptance": [
+        "On main: build + push to GHCR",
+        "Trigger the Coolify deploy webhook"
+      ],
+      "spec": "01 §6"
+    },
+    {
+      "id": "M0-07",
+      "milestone": "M0",
+      "title": "Staging server: Hetzner CX22 + Coolify",
+      "points": 4,
+      "labels": [
+        "type:ops",
+        "area:platform"
+      ],
+      "depends_on": [],
+      "acceptance": [
+        "Server in a US region, SSH keys only, unattended upgrades",
+        "Coolify with app, PostgreSQL, uploads volume, HTTPS on a staging domain"
+      ],
+      "spec": "01 §5"
+    },
+    {
+      "id": "M0-08",
+      "milestone": "M0",
+      "title": "Backups: database + uploads to R2/B2",
+      "points": 3,
+      "labels": [
+        "type:ops",
+        "area:platform"
+      ],
+      "depends_on": [
+        "M0-07"
+      ],
+      "acceptance": [
+        "Nightly DB backup and uploads copy, 30-day retention",
+        "One restore tested and documented"
+      ],
+      "spec": "01 §5"
+    },
+    {
+      "id": "M0-09",
+      "milestone": "M0",
+      "title": "Sentry and Uptime Kuma",
+      "points": 2,
+      "labels": [
+        "type:ops",
+        "area:platform"
+      ],
+      "depends_on": [
+        "M0-06"
+      ],
+      "acceptance": [
+        "@sentry/sveltekit on server and client",
+        "Uptime Kuma checks /healthz"
+      ],
+      "spec": "01 §3"
+    },
+    {
+      "id": "M0-10",
+      "milestone": "M0",
+      "title": "Drizzle setup and migration workflow",
+      "points": 2,
+      "labels": [
+        "type:infra",
+        "area:data"
+      ],
+      "depends_on": [
+        "M0-01"
+      ],
+      "acceptance": [
+        "Drizzle client + drizzle-kit config",
+        "npm scripts: db:generate, db:migrate"
+      ],
+      "spec": "03 §1"
+    },
+    {
+      "id": "M0-11",
+      "milestone": "M0",
+      "title": "Database schema (doc 03)",
+      "points": 6,
+      "labels": [
+        "type:feature",
+        "area:data"
+      ],
+      "depends_on": [
+        "M0-10"
+      ],
+      "acceptance": [
+        "Tables church, church_membership, group, group_leader, person, meeting, attendance, audit_log with enums",
+        "Composite FKs on church_id; unique constraints from doc 03 (one church per staff, one group per leader, email per church, weekly meeting per date)"
+      ],
+      "spec": "03 §4"
+    },
+    {
+      "id": "M0-12",
+      "milestone": "M0",
+      "title": "Better Auth tables in the schema",
+      "points": 2,
+      "labels": [
+        "type:feature",
+        "area:auth"
+      ],
+      "depends_on": [
+        "M0-10"
+      ],
+      "acceptance": [
+        "Generate auth-schema.ts with the Better Auth CLI",
+        "Migration created"
+      ],
+      "spec": "03 §4.1"
+    },
+    {
+      "id": "M0-13",
+      "milestone": "M0",
+      "title": "Row-level security and lookup functions",
+      "points": 5,
+      "labels": [
+        "type:feature",
+        "area:data",
+        "security"
+      ],
+      "depends_on": [
+        "M0-11"
+      ],
+      "acceptance": [
+        "App connects as a non-owner role",
+        "RLS policy on every church-owned table",
+        "SECURITY DEFINER membership_for_user() and meeting_church()"
+      ],
+      "spec": "03 §7"
+    },
+    {
+      "id": "M0-14",
+      "milestone": "M0",
+      "title": "withTenant() and church resolution in hooks",
+      "points": 3,
+      "labels": [
+        "type:feature",
+        "area:data",
+        "security"
+      ],
+      "depends_on": [
+        "M0-13",
+        "M0-17"
+      ],
+      "acceptance": [
+        "/c/[church]/* resolves church + active membership, else 404",
+        "withTenant sets app.church_id per transaction"
+      ],
+      "spec": "07 §2"
+    },
+    {
+      "id": "M0-15",
+      "milestone": "M0",
+      "title": "Seed: first church and admin",
+      "points": 2,
+      "labels": [
+        "type:feature",
+        "area:data"
+      ],
+      "depends_on": [
+        "M0-11",
+        "M0-12"
+      ],
+      "acceptance": [
+        "npm run seed from SEED_* env vars (America/Santiago, +56)",
+        "Idempotent"
+      ],
+      "spec": "03 §5"
+    },
+    {
+      "id": "M0-16",
+      "milestone": "M0",
+      "title": "Demo seed with canvas sample data",
+      "points": 3,
+      "labels": [
+        "type:feature",
+        "area:data"
+      ],
+      "depends_on": [
+        "M0-15"
+      ],
+      "acceptance": [
+        "Los Pinos and other groups, 14 people, 8 past meetings",
+        "A second church for isolation tests"
+      ],
+      "spec": "03 §5"
+    },
+    {
+      "id": "M0-17",
+      "milestone": "M0",
+      "title": "Better Auth: email + code login",
+      "points": 3,
+      "labels": [
+        "type:feature",
+        "area:auth"
+      ],
+      "depends_on": [
+        "M0-12"
+      ],
+      "acceptance": [
+        "emailOTP: 6 digits, 10 min, 5 attempts, disableSignUp",
+        "Sessions 180 days renewed daily; rate limits; sveltekitCookies"
+      ],
+      "spec": "07 §2"
+    },
+    {
+      "id": "M0-18",
+      "milestone": "M0",
+      "title": "Send login codes with Resend",
+      "points": 2,
+      "labels": [
+        "type:feature",
+        "area:auth"
+      ],
+      "depends_on": [
+        "M0-17"
+      ],
+      "acceptance": [
+        "sendVerificationOTP calls Resend without awaiting",
+        "es-CL email text; staging sending domain verified (SPF/DKIM)"
+      ],
+      "spec": "07 §2"
+    },
+    {
+      "id": "M0-19",
+      "milestone": "M0",
+      "title": "Login screen: Correo → Continuar",
+      "points": 4,
+      "labels": [
+        "type:feature",
+        "area:auth"
+      ],
+      "depends_on": [
+        "M0-17",
+        "M0-23"
+      ],
+      "acceptance": [
+        "Mobile + desktop per canvas (Splash, Desk-Login)",
+        "Same neutral message whether or not the email exists"
+      ],
+      "spec": "02 §3.0"
+    },
+    {
+      "id": "M0-20",
+      "milestone": "M0",
+      "title": "Code screen: 6 digits, resend, change email",
+      "points": 4,
+      "labels": [
+        "type:feature",
+        "area:auth"
+      ],
+      "depends_on": [
+        "M0-19"
+      ],
+      "acceptance": [
+        "autocomplete=one-time-code; Reenviar after 60 s; Cambiar correo",
+        "Error 'Código incorrecto o vencido'"
+      ],
+      "spec": "02 §3.0b"
+    },
+    {
+      "id": "M0-21",
+      "milestone": "M0",
+      "title": "Post-login routing and Sin acceso",
+      "points": 2,
+      "labels": [
+        "type:feature",
+        "area:auth"
+      ],
+      "depends_on": [
+        "M0-14",
+        "M0-20"
+      ],
+      "acceptance": [
+        "Admin → admin/grupos; leader/asistente → grupo",
+        "No active role → Sin acceso screen"
+      ],
+      "spec": "02 §3.0"
+    },
+    {
+      "id": "M0-22",
+      "milestone": "M0",
+      "title": "Perfil y sesiones",
+      "points": 4,
+      "labels": [
+        "type:feature",
+        "area:auth"
+      ],
+      "depends_on": [
+        "M0-21"
+      ],
+      "acceptance": [
+        "Account info, active sessions list",
+        "Cerrar sesión; Cerrar sesión en todos los dispositivos; mobile + desktop"
+      ],
+      "spec": "02 §3.0b"
+    },
+    {
+      "id": "M0-23",
+      "milestone": "M0",
+      "title": "App shell and base components",
+      "points": 6,
+      "labels": [
+        "type:feature",
+        "area:design-system"
+      ],
+      "depends_on": [
+        "M0-02"
+      ],
+      "acceptance": [
+        "BottomNav (mobile) + Sidebar (desktop) with role-based items",
+        "ScreenHeader, Button, IconButton, TextField, Avatar, Toast",
+        "Safe-area padding, works at 360 px"
+      ],
+      "spec": "05 §4, §6"
+    },
+    {
+      "id": "M0-24",
+      "milestone": "M0",
+      "title": "Permission helper can()",
+      "points": 2,
+      "labels": [
+        "type:feature",
+        "area:auth",
+        "security"
+      ],
+      "depends_on": [
+        "M0-14"
+      ],
+      "acceptance": [
+        "Actions from doc 02 §2",
+        "Unit tests for admin, leader, asistente"
+      ],
+      "spec": "07 §3"
+    },
+    {
+      "id": "M0-25",
+      "milestone": "M0",
+      "title": "es-CL format helpers",
+      "points": 3,
+      "labels": [
+        "type:feature",
+        "area:platform"
+      ],
+      "depends_on": [
+        "M0-01"
+      ],
+      "acceptance": [
+        "Dates 'Jue 11 dic', times '8:00 PM' in the church timezone",
+        "Phones: local input → E.164 +56 → display",
+        "Plurals; unit tests"
+      ],
+      "spec": "05 §8"
+    },
+    {
+      "id": "M0-26",
+      "milestone": "M0",
+      "title": "Church isolation test harness",
+      "points": 3,
+      "labels": [
+        "type:test",
+        "security"
+      ],
+      "depends_on": [
+        "M0-14",
+        "M0-16"
+      ],
+      "acceptance": [
+        "Helper that runs an endpoint as church A and asserts nothing from church B",
+        "Runs in CI"
+      ],
+      "spec": "03 §2"
+    },
+    {
+      "id": "M0-27",
+      "milestone": "M0",
+      "title": "E2E: log in with a code",
+      "points": 2,
+      "labels": [
+        "type:test",
+        "area:auth"
+      ],
+      "depends_on": [
+        "M0-20"
+      ],
+      "acceptance": [
+        "Playwright, Resend mocked, phone + desktop viewports"
+      ],
+      "spec": "06 §1"
+    },
+    {
+      "id": "M1-01",
+      "milestone": "M1",
+      "title": "addStaff(): add staff by email",
+      "points": 4,
+      "labels": [
+        "type:feature",
+        "area:admin"
+      ],
+      "depends_on": [
+        "M0-24"
+      ],
+      "acceptance": [
+        "Creates the account if needed; refuses an email that is staff in another church",
+        "Admin/leader/asistente roles; integration tests"
+      ],
+      "spec": "07 §4"
+    },
+    {
+      "id": "M1-02",
+      "milestone": "M1",
+      "title": "Groups list data",
+      "points": 3,
+      "labels": [
+        "type:feature",
+        "area:admin"
+      ],
+      "depends_on": [
+        "M0-14"
+      ],
+      "acceptance": [
+        "Active groups sorted by weekday and time; leaders; Sin líder status",
+        "Search by group or leader name"
+      ],
+      "spec": "04 §6.2"
+    },
+    {
+      "id": "M1-03",
+      "milestone": "M1",
+      "title": "Todos los grupos (mobile)",
+      "points": 5,
+      "labels": [
+        "type:feature",
+        "area:admin"
+      ],
+      "depends_on": [
+        "M1-02",
+        "M0-23"
+      ],
+      "acceptance": [
+        "Cards, search field, + Asignar líder on groups without a leader",
+        "Stats grid placeholders (real numbers in M4)"
+      ],
+      "spec": "02 §3.1"
+    },
+    {
+      "id": "M1-04",
+      "milestone": "M1",
+      "title": "Todos los grupos (desktop)",
+      "points": 3,
+      "labels": [
+        "type:feature",
+        "area:admin"
+      ],
+      "depends_on": [
+        "M1-02"
+      ],
+      "acceptance": [
+        "Table layout per Desk-Admin"
+      ],
+      "spec": "02 §3.1"
+    },
+    {
+      "id": "M1-05",
+      "milestone": "M1",
+      "title": "Nuevo grupo",
+      "points": 6,
+      "labels": [
+        "type:feature",
+        "area:admin"
+      ],
+      "depends_on": [
+        "M1-01"
+      ],
+      "acceptance": [
+        "Name, day, time, address; 1–2 equal leaders (existing member or name + email)",
+        "Mobile + desktop (Desk-GrupoForm)"
+      ],
+      "spec": "02 §3.2"
+    },
+    {
+      "id": "M1-06",
+      "milestone": "M1",
+      "title": "Editar grupo",
+      "points": 3,
+      "labels": [
+        "type:feature",
+        "area:admin"
+      ],
+      "depends_on": [
+        "M1-05"
+      ],
+      "acceptance": [
+        "Prefilled form, save, change leaders"
+      ],
+      "spec": "02 §3.2"
+    },
+    {
+      "id": "M1-07",
+      "milestone": "M1",
+      "title": "Archivar / Reactivar grupo",
+      "points": 2,
+      "labels": [
+        "type:feature",
+        "area:admin"
+      ],
+      "depends_on": [
+        "M1-06"
+      ],
+      "acceptance": [
+        "archived_at set/cleared; hidden from lists; undo toast"
+      ],
+      "spec": "02 §3.2, 03 §4.4"
+    },
+    {
+      "id": "M1-08",
+      "milestone": "M1",
+      "title": "Group photo upload",
+      "points": 5,
+      "labels": [
+        "type:feature",
+        "area:admin"
+      ],
+      "depends_on": [
+        "M1-06"
+      ],
+      "acceptance": [
+        "sharp resize ≤1600 px WebP into UPLOADS_DIR",
+        "Served by a route that checks the church; Cambiar/Quitar; initials when empty"
+      ],
+      "spec": "03 §6"
+    },
+    {
+      "id": "M1-09",
+      "milestone": "M1",
+      "title": "Detalle del grupo",
+      "points": 5,
+      "labels": [
+        "type:feature",
+        "area:admin"
+      ],
+      "depends_on": [
+        "M1-02"
+      ],
+      "acceptance": [
+        "Header, photo, leaders, Editar grupo, Ver como líder",
+        "Mobile + desktop; stats placeholders until M4"
+      ],
+      "spec": "02 §3.3"
+    },
+    {
+      "id": "M1-10",
+      "milestone": "M1",
+      "title": "Admin · Líderes",
+      "points": 6,
+      "labels": [
+        "type:feature",
+        "area:admin"
+      ],
+      "depends_on": [
+        "M1-01"
+      ],
+      "acceptance": [
+        "List of leaders and asistentes with their group",
+        "Agregar líder sheet (name, email, group); remove a role (closes sessions if last)",
+        "Mobile + desktop"
+      ],
+      "spec": "02 §3.13"
+    },
+    {
+      "id": "M1-11",
+      "milestone": "M1",
+      "title": "Admin · Ajustes",
+      "points": 5,
+      "labels": [
+        "type:feature",
+        "area:admin"
+      ],
+      "depends_on": [
+        "M0-14"
+      ],
+      "acceptance": [
+        "Church name, logo upload, timezone, country code, Baja ratio",
+        "Mobile + desktop"
+      ],
+      "spec": "02 §3.13, 03 §4.2"
+    },
+    {
+      "id": "M1-12",
+      "milestone": "M1",
+      "title": "Close a member's sessions (admin)",
+      "points": 1,
+      "labels": [
+        "type:feature",
+        "area:admin",
+        "security"
+      ],
+      "depends_on": [
+        "M1-10"
+      ],
+      "acceptance": [
+        "Button in Admin · Líderes; deletes all sessions"
+      ],
+      "spec": "04 §7"
+    },
+    {
+      "id": "M1-13",
+      "milestone": "M1",
+      "title": "Audit log for staff and group actions",
+      "points": 2,
+      "labels": [
+        "type:feature",
+        "area:data"
+      ],
+      "depends_on": [
+        "M1-01"
+      ],
+      "acceptance": [
+        "staff.add/remove, group.archive, role changes recorded with diff"
+      ],
+      "spec": "03 §4.9"
+    },
+    {
+      "id": "M1-14",
+      "milestone": "M1",
+      "title": "E2E: admin creates a group and its leader logs in",
+      "points": 3,
+      "labels": [
+        "type:test",
+        "area:admin"
+      ],
+      "depends_on": [
+        "M1-05"
+      ],
+      "acceptance": [
+        "Playwright happy path on phone + desktop"
+      ],
+      "spec": "06 §1"
+    },
+    {
+      "id": "M2-01",
+      "milestone": "M2",
+      "title": "Meeting time rules",
+      "points": 3,
+      "labels": [
+        "type:feature",
+        "area:meetings"
+      ],
+      "depends_on": [
+        "M0-25"
+      ],
+      "acceptance": [
+        "link_window → link_closes_at in America/Santiago (DST-safe)",
+        "Unit tests"
+      ],
+      "spec": "04 §2.4"
+    },
+    {
+      "id": "M2-02",
+      "milestone": "M2",
+      "title": "Weekly meeting generator",
+      "points": 5,
+      "labels": [
+        "type:feature",
+        "area:meetings"
+      ],
+      "depends_on": [
+        "M2-01"
+      ],
+      "acceptance": [
+        "Next 4 weeks; skips existing and cancelled dates; idempotent",
+        "croner daily job + generation when Mi grupo / Juntas open; tests"
+      ],
+      "spec": "04 §2.1"
+    },
+    {
+      "id": "M2-03",
+      "milestone": "M2",
+      "title": "Repeat-rule changes",
+      "points": 4,
+      "labels": [
+        "type:feature",
+        "area:meetings"
+      ],
+      "depends_on": [
+        "M2-02"
+      ],
+      "acceptance": [
+        "Updates/removes future programada weekly meetings with no attendance and edited=false",
+        "Turning repeat off; tests"
+      ],
+      "spec": "04 §2.1"
+    },
+    {
+      "id": "M2-04",
+      "milestone": "M2",
+      "title": "Mi grupo home (mobile)",
+      "points": 5,
+      "labels": [
+        "type:feature",
+        "area:leader"
+      ],
+      "depends_on": [
+        "M2-02"
+      ],
+      "acceptance": [
+        "Junta de hoy (1 or 2), Próxima junta, Próximas juntas (3)",
+        "Te extrañamos alert placeholder (real in M4)"
+      ],
+      "spec": "02 §3.4"
+    },
+    {
+      "id": "M2-05",
+      "milestone": "M2",
+      "title": "Mi grupo dashboard (desktop)",
+      "points": 4,
+      "labels": [
+        "type:feature",
+        "area:leader"
+      ],
+      "depends_on": [
+        "M2-04"
+      ],
+      "acceptance": [
+        "Desk-Lider layout with the same content"
+      ],
+      "spec": "02 §3.4"
+    },
+    {
+      "id": "M2-06",
+      "milestone": "M2",
+      "title": "Programar junta: weekly rule",
+      "points": 5,
+      "labels": [
+        "type:feature",
+        "area:meetings"
+      ],
+      "depends_on": [
+        "M2-03"
+      ],
+      "acceptance": [
+        "Day, time, place, Repetir cada {día}; no Link abierto in weekly mode",
+        "Admin and leader only; mobile + desktop"
+      ],
+      "spec": "02 §3.5"
+    },
+    {
+      "id": "M2-07",
+      "milestone": "M2",
+      "title": "Programar junta: special meeting",
+      "points": 4,
+      "labels": [
+        "type:feature",
+        "area:meetings"
+      ],
+      "depends_on": [
+        "M2-01"
+      ],
+      "acceptance": [
+        "Name (required), date chips + calendar, time, place, Link abierto"
+      ],
+      "spec": "02 §3.5"
+    },
+    {
+      "id": "M2-08",
+      "milestone": "M2",
+      "title": "Juntas tab",
+      "points": 4,
+      "labels": [
+        "type:feature",
+        "area:meetings"
+      ],
+      "depends_on": [
+        "M2-02"
+      ],
+      "acceptance": [
+        "Upcoming (Semanal/Especial/Cancelada) + past meetings",
+        "Past meeting opens Tomar asistencia; mobile + desktop"
+      ],
+      "spec": "02 §3.5"
+    },
+    {
+      "id": "M2-09",
+      "milestone": "M2",
+      "title": "Editar junta: one date, cancel, reactivate",
+      "points": 5,
+      "labels": [
+        "type:feature",
+        "area:meetings"
+      ],
+      "depends_on": [
+        "M2-08"
+      ],
+      "acceptance": [
+        "Edit time/place/link window → edited=true",
+        "Cancelar esta junta with reason; Reactivar"
+      ],
+      "spec": "04 §2.3"
+    },
+    {
+      "id": "M2-10",
+      "milestone": "M2",
+      "title": "Personas list",
+      "points": 5,
+      "labels": [
+        "type:feature",
+        "area:people"
+      ],
+      "depends_on": [
+        "M0-23"
+      ],
+      "acceptance": [
+        "Filter, tags (Asistente/Visita), last attended",
+        "Mobile + desktop (Desk-Personas)"
+      ],
+      "spec": "02 §3.10"
+    },
+    {
+      "id": "M2-11",
+      "milestone": "M2",
+      "title": "Nueva persona",
+      "points": 6,
+      "labels": [
+        "type:feature",
+        "area:people"
+      ],
+      "depends_on": [
+        "M2-10",
+        "M1-01"
+      ],
+      "acceptance": [
+        "Name, phone (+56), full birthday, email (unique per church)",
+        "Asistente role requires email → addStaff()"
+      ],
+      "spec": "02 §3.10"
+    },
+    {
+      "id": "M2-12",
+      "milestone": "M2",
+      "title": "Detalle / Editar persona, Quitar del grupo",
+      "points": 5,
+      "labels": [
+        "type:feature",
+        "area:people"
+      ],
+      "depends_on": [
+        "M2-11"
+      ],
+      "acceptance": [
+        "Prefilled edit; role change; removed_at keeps history",
+        "Removing an asistente closes sessions if last role"
+      ],
+      "spec": "02 §3.10"
+    },
+    {
+      "id": "M2-13",
+      "milestone": "M2",
+      "title": "Attendance tap endpoint",
+      "points": 5,
+      "labels": [
+        "type:feature",
+        "area:attendance"
+      ],
+      "depends_on": [
+        "M0-11"
+      ],
+      "acceptance": [
+        "Upsert per tap with tappedAt; latest change stands",
+        "programada → realizada on first present; tests"
+      ],
+      "spec": "04 §3"
+    },
+    {
+      "id": "M2-14",
+      "milestone": "M2",
+      "title": "Tomar asistencia (mobile)",
+      "points": 6,
+      "labels": [
+        "type:feature",
+        "area:attendance"
+      ],
+      "depends_on": [
+        "M2-13"
+      ],
+      "acceptance": [
+        "Roster, counter + bar, Marcar todos, Guardado status, Listo",
+        "Subtitles (Líder, Marcó por link…)"
+      ],
+      "spec": "02 §3.6"
+    },
+    {
+      "id": "M2-15",
+      "milestone": "M2",
+      "title": "Tomar asistencia on desktop",
+      "points": 3,
+      "labels": [
+        "type:feature",
+        "area:attendance"
+      ],
+      "depends_on": [
+        "M2-14"
+      ],
+      "acceptance": [
+        "Inline list on the desktop dashboard"
+      ],
+      "spec": "02 §3.6"
+    },
+    {
+      "id": "M2-16",
+      "milestone": "M2",
+      "title": "Más opciones: No hubo junta",
+      "points": 2,
+      "labels": [
+        "type:feature",
+        "area:attendance"
+      ],
+      "depends_on": [
+        "M2-14",
+        "M2-09"
+      ],
+      "acceptance": [
+        "Admin/leader only; cancels today's meeting"
+      ],
+      "spec": "02 §3.6"
+    },
+    {
+      "id": "M2-17",
+      "milestone": "M2",
+      "title": "Cumpleaños de la semana",
+      "points": 3,
+      "labels": [
+        "type:feature",
+        "area:leader"
+      ],
+      "depends_on": [
+        "M2-11"
+      ],
+      "acceptance": [
+        "Sunday–Saturday week; 29 Feb → 28 Feb; tests",
+        "Visible to admin, leader, asistente"
+      ],
+      "spec": "04 §6.4"
+    },
+    {
+      "id": "M2-18",
+      "milestone": "M2",
+      "title": "Asistente views and permissions",
+      "points": 4,
+      "labels": [
+        "type:feature",
+        "area:leader",
+        "security"
+      ],
+      "depends_on": [
+        "M2-04",
+        "M2-08"
+      ],
+      "acceptance": [
+        "Asistente Mi grupo and read-only Juntas; no Seguimiento, Programar, No hubo junta",
+        "Server-side permission tests"
+      ],
+      "spec": "02 §2"
+    },
+    {
+      "id": "M2-19",
+      "milestone": "M2",
+      "title": "Leaders appear as people in their group",
+      "points": 2,
+      "labels": [
+        "type:feature",
+        "area:people"
+      ],
+      "depends_on": [
+        "M1-05"
+      ],
+      "acceptance": [
+        "Assigning a leader creates/links person role=lider",
+        "One group per leader enforced"
+      ],
+      "spec": "03 §4.5"
+    },
+    {
+      "id": "M2-20",
+      "milestone": "M2",
+      "title": "E2E: schedule, cancel a date, take attendance",
+      "points": 4,
+      "labels": [
+        "type:test",
+        "area:meetings"
+      ],
+      "depends_on": [
+        "M2-14",
+        "M2-09"
+      ],
+      "acceptance": [
+        "Weekly + special meeting, cancel one date, tap attendance"
+      ],
+      "spec": "06 §1"
+    },
+    {
+      "id": "M3-01",
+      "milestone": "M3",
+      "title": "Signed attendance token",
+      "points": 2,
+      "labels": [
+        "type:feature",
+        "area:participant",
+        "security"
+      ],
+      "depends_on": [
+        "M2-01"
+      ],
+      "acceptance": [
+        "HMAC sign/verify with ATTENDANCE_LINK_SECRET; exp = end of meeting day; tests"
+      ],
+      "spec": "07 §5"
+    },
+    {
+      "id": "M3-02",
+      "milestone": "M3",
+      "title": "Issue and close the link",
+      "points": 3,
+      "labels": [
+        "type:feature",
+        "area:participant"
+      ],
+      "depends_on": [
+        "M3-01"
+      ],
+      "acceptance": [
+        "Issued when Tomar asistencia / Mostrar QR / Compartir link open",
+        "Checks link_closes_at, link_closed_at, cancelled; Cerrar link"
+      ],
+      "spec": "04 §4"
+    },
+    {
+      "id": "M3-03",
+      "milestone": "M3",
+      "title": "Participant page shell",
+      "points": 4,
+      "labels": [
+        "type:feature",
+        "area:participant"
+      ],
+      "depends_on": [
+        "M3-02"
+      ],
+      "acceptance": [
+        "Sky layout, no app shell, not precached; noindex, no-store, referrer headers",
+        "JS budget < 30 KB gzipped"
+      ],
+      "spec": "02 §3.11, 04 §8"
+    },
+    {
+      "id": "M3-04",
+      "milestone": "M3",
+      "title": "Pick your name and mark",
+      "points": 5,
+      "labels": [
+        "type:feature",
+        "area:participant"
+      ],
+      "depends_on": [
+        "M3-03",
+        "M2-13"
+      ],
+      "acceptance": [
+        "Names only (no other data), alphabetical, filter on the phone",
+        "Mark action with rate limit; 'Ya marcaste' if already present"
+      ],
+      "spec": "04 §4"
+    },
+    {
+      "id": "M3-05",
+      "milestone": "M3",
+      "title": "Es mi primera vez",
+      "points": 3,
+      "labels": [
+        "type:feature",
+        "area:participant"
+      ],
+      "depends_on": [
+        "M3-04"
+      ],
+      "acceptance": [
+        "Name required, phone optional → person role=visita + attendance primera_vez"
+      ],
+      "spec": "04 §4"
+    },
+    {
+      "id": "M3-06",
+      "milestone": "M3",
+      "title": "Recordarme: signed device cookie",
+      "points": 4,
+      "labels": [
+        "type:feature",
+        "area:participant",
+        "security"
+      ],
+      "depends_on": [
+        "M3-04"
+      ],
+      "acceptance": [
+        "Sign/verify with DEVICE_COOKIE_SECRET; 180 days renewed; person still active check",
+        "Hola de nuevo screen; ¿No eres…? deletes it; tests"
+      ],
+      "spec": "04 §5"
+    },
+    {
+      "id": "M3-07",
+      "milestone": "M3",
+      "title": "Link states: closed, already marked, cancelled",
+      "points": 2,
+      "labels": [
+        "type:feature",
+        "area:participant"
+      ],
+      "depends_on": [
+        "M3-04"
+      ],
+      "acceptance": [
+        "Copy from doc 02 §3.11"
+      ],
+      "spec": "02 §3.11"
+    },
+    {
+      "id": "M3-08",
+      "milestone": "M3",
+      "title": "Participant page on desktop",
+      "points": 2,
+      "labels": [
+        "type:feature",
+        "area:participant"
+      ],
+      "depends_on": [
+        "M3-04"
+      ],
+      "acceptance": [
+        "Desk-Link layout with all states"
+      ],
+      "spec": "02 §3.11"
+    },
+    {
+      "id": "M3-09",
+      "milestone": "M3",
+      "title": "SSE stream for live attendance",
+      "points": 4,
+      "labels": [
+        "type:feature",
+        "area:attendance"
+      ],
+      "depends_on": [
+        "M2-13"
+      ],
+      "acceptance": [
+        "In-process pub/sub; /meetings/:id/stream; publish on taps and link marks",
+        "Staff-only access"
+      ],
+      "spec": "04 §7"
+    },
+    {
+      "id": "M3-10",
+      "milestone": "M3",
+      "title": "Live updates in Tomar asistencia",
+      "points": 3,
+      "labels": [
+        "type:feature",
+        "area:attendance"
+      ],
+      "depends_on": [
+        "M3-09",
+        "M2-14"
+      ],
+      "acceptance": [
+        "Rows update from events; counter and 'marcaron solos con el link'"
+      ],
+      "spec": "02 §3.6"
+    },
+    {
+      "id": "M3-11",
+      "milestone": "M3",
+      "title": "Mostrar QR",
+      "points": 5,
+      "labels": [
+        "type:feature",
+        "area:attendance"
+      ],
+      "depends_on": [
+        "M3-02",
+        "M3-09"
+      ],
+      "acceptance": [
+        "QR (SVG), short URL, live 'N de M ya marcaron', wake lock",
+        "Link-closed state; Compartir link button; mobile + desktop"
+      ],
+      "spec": "02 §3.8"
+    },
+    {
+      "id": "M3-12",
+      "milestone": "M3",
+      "title": "Compartir link",
+      "points": 4,
+      "labels": [
+        "type:feature",
+        "area:attendance"
+      ],
+      "depends_on": [
+        "M3-02",
+        "M3-09"
+      ],
+      "acceptance": [
+        "Copiar, WhatsApp (wa.me), navigator.share; 'Abierto hasta…'; Cerrar link",
+        "Ya marcaron · En vivo list"
+      ],
+      "spec": "02 §3.7"
+    },
+    {
+      "id": "M3-13",
+      "milestone": "M3",
+      "title": "E2E: mark by link, first time, remembered phone",
+      "points": 4,
+      "labels": [
+        "type:test",
+        "area:participant"
+      ],
+      "depends_on": [
+        "M3-06"
+      ],
+      "acceptance": [
+        "Includes closed link and leader seeing the live counter"
+      ],
+      "spec": "06 §1"
+    },
+    {
+      "id": "M3-14",
+      "milestone": "M3",
+      "title": "Real-phone dry run on staging",
+      "points": 2,
+      "labels": [
+        "type:test",
+        "area:participant"
+      ],
+      "depends_on": [
+        "M3-11"
+      ],
+      "acceptance": [
+        "One Android + one iPhone; QR scan, WhatsApp link, remembered device"
+      ],
+      "spec": "06 §3"
+    },
+    {
+      "id": "M4-01",
+      "milestone": "M4",
+      "title": "Missed-meetings calculation",
+      "points": 4,
+      "labels": [
+        "type:feature",
+        "area:stats"
+      ],
+      "depends_on": [
+        "M2-13"
+      ],
+      "acceptance": [
+        "Counts realizada weekly meetings after last present; specials count as última vez",
+        "Unit tests"
+      ],
+      "spec": "04 §6.1"
+    },
+    {
+      "id": "M4-02",
+      "milestone": "M4",
+      "title": "Te extrañamos screen",
+      "points": 5,
+      "labels": [
+        "type:feature",
+        "area:stats"
+      ],
+      "depends_on": [
+        "M4-01"
+      ],
+      "acceptance": [
+        "+2/+3/+1 mes filters (2/3/4 missed), dot strip, Llamar / Escribir",
+        "Admin + leader only; mobile + desktop"
+      ],
+      "spec": "02 §3.9"
+    },
+    {
+      "id": "M4-03",
+      "milestone": "M4",
+      "title": "Home alert: Hace tiempo no los vemos",
+      "points": 1,
+      "labels": [
+        "type:feature",
+        "area:stats"
+      ],
+      "depends_on": [
+        "M4-01"
+      ],
+      "acceptance": [
+        "≥ 3 missed; hidden when 0 or for asistentes"
+      ],
+      "spec": "02 §3.4"
+    },
+    {
+      "id": "M4-04",
+      "milestone": "M4",
+      "title": "6-meeting dot strips",
+      "points": 2,
+      "labels": [
+        "type:feature",
+        "area:stats"
+      ],
+      "depends_on": [
+        "M4-01"
+      ],
+      "acceptance": [
+        "Personas rows and group detail table; accessible labels"
+      ],
+      "spec": "04 §6.1"
+    },
+    {
+      "id": "M4-05",
+      "milestone": "M4",
+      "title": "Baja status chip",
+      "points": 2,
+      "labels": [
+        "type:feature",
+        "area:stats"
+      ],
+      "depends_on": [
+        "M4-01"
+      ],
+      "acceptance": [
+        "Uses church.low_attendance_ratio; visitas excluded; tests"
+      ],
+      "spec": "04 §6.2"
+    },
+    {
+      "id": "M4-06",
+      "milestone": "M4",
+      "title": "Admin dashboard stats",
+      "points": 4,
+      "labels": [
+        "type:feature",
+        "area:stats"
+      ],
+      "depends_on": [
+        "M4-01"
+      ],
+      "acceptance": [
+        "Grupos activos, Personas, Asistencia semana (Sun–Sat), Por recuperar",
+        "Tests"
+      ],
+      "spec": "04 §6.3"
+    },
+    {
+      "id": "M4-07",
+      "milestone": "M4",
+      "title": "Group detail stats and 8-meeting chart",
+      "points": 4,
+      "labels": [
+        "type:feature",
+        "area:stats"
+      ],
+      "depends_on": [
+        "M4-01"
+      ],
+      "acceptance": [
+        "Asistentes registrados, Promedio por junta, Última junta, +3 sem.",
+        "Accessible bar chart"
+      ],
+      "spec": "04 §6.3"
+    },
+    {
+      "id": "M4-08",
+      "milestone": "M4",
+      "title": "Nightly jobs: sin_registro and cleanup",
+      "points": 3,
+      "labels": [
+        "type:feature",
+        "area:meetings"
+      ],
+      "depends_on": [
+        "M2-02"
+      ],
+      "acceptance": [
+        "Mark unrecorded meetings; delete expired sessions, OTP and rate-limit rows",
+        "Idempotent; tests"
+      ],
+      "spec": "01 §4"
+    },
+    {
+      "id": "M4-09",
+      "milestone": "M4",
+      "title": "Correct a past meeting",
+      "points": 1,
+      "labels": [
+        "type:feature",
+        "area:attendance"
+      ],
+      "depends_on": [
+        "M2-13"
+      ],
+      "acceptance": [
+        "sin_registro → realizada when someone is marked later"
+      ],
+      "spec": "04 §2.5"
+    },
+    {
+      "id": "M4-10",
+      "milestone": "M4",
+      "title": "Delete a person completely (admin)",
+      "points": 2,
+      "labels": [
+        "type:feature",
+        "area:people"
+      ],
+      "depends_on": [
+        "M2-12"
+      ],
+      "acceptance": [
+        "Removes person and their attendance; confirmation"
+      ],
+      "spec": "04 §8"
+    },
+    {
+      "id": "M4-11",
+      "milestone": "M4",
+      "title": "Check all numbers against the demo seed",
+      "points": 3,
+      "labels": [
+        "type:test",
+        "area:stats"
+      ],
+      "depends_on": [
+        "M4-06",
+        "M4-07"
+      ],
+      "acceptance": [
+        "Automated test comparing stats with expected values"
+      ],
+      "spec": "04 §6"
+    },
+    {
+      "id": "M5-01",
+      "milestone": "M5",
+      "title": "Web app manifest and icons",
+      "points": 2,
+      "labels": [
+        "type:feature",
+        "area:pwa"
+      ],
+      "depends_on": [
+        "M0-02"
+      ],
+      "acceptance": [
+        "Name, icons, theme color, standalone display"
+      ],
+      "spec": "01 §3"
+    },
+    {
+      "id": "M5-02",
+      "milestone": "M5",
+      "title": "Service worker and offline shell",
+      "points": 5,
+      "labels": [
+        "type:feature",
+        "area:pwa"
+      ],
+      "depends_on": [
+        "M5-01"
+      ],
+      "acceptance": [
+        "@vite-pwa/sveltekit; Mi grupo, Personas, today's Tomar asistencia open offline",
+        "Participant page not precached"
+      ],
+      "spec": "04 §8"
+    },
+    {
+      "id": "M5-03",
+      "milestone": "M5",
+      "title": "Offline tap queue",
+      "points": 6,
+      "labels": [
+        "type:feature",
+        "area:pwa",
+        "area:attendance"
+      ],
+      "depends_on": [
+        "M5-02",
+        "M2-13"
+      ],
+      "acceptance": [
+        "IndexedDB queue with tappedAt, replayed in order",
+        "'Sin conexión · se guardará al volver' status; tests"
+      ],
+      "spec": "04 §3"
+    },
+    {
+      "id": "M5-04",
+      "milestone": "M5",
+      "title": "Design: install prompt and 404",
+      "points": 2,
+      "labels": [
+        "type:design"
+      ],
+      "depends_on": [],
+      "acceptance": [
+        "Mobile + desktop boards on the canvas"
+      ],
+      "spec": "06 §2"
+    },
+    {
+      "id": "M5-05",
+      "milestone": "M5",
+      "title": "Install prompt",
+      "points": 3,
+      "labels": [
+        "type:feature",
+        "area:pwa"
+      ],
+      "depends_on": [
+        "M5-01",
+        "M5-04"
+      ],
+      "acceptance": [
+        "Android beforeinstallprompt; iOS 'Agregar a inicio' instructions"
+      ],
+      "spec": "02 §3.14"
+    },
+    {
+      "id": "M5-06",
+      "milestone": "M5",
+      "title": "Empty states, error pages and 404",
+      "points": 3,
+      "labels": [
+        "type:feature",
+        "area:design-system"
+      ],
+      "depends_on": [
+        "M5-04"
+      ],
+      "acceptance": [
+        "Every list has an empty state; friendly errors"
+      ],
+      "spec": "02 §3.14"
+    },
+    {
+      "id": "M5-07",
+      "milestone": "M5",
+      "title": "Accessibility audit and fixes",
+      "points": 5,
+      "labels": [
+        "type:test",
+        "area:design-system"
+      ],
+      "depends_on": [],
+      "acceptance": [
+        "axe + manual screen reader pass (VoiceOver, TalkBack)",
+        "Checklist doc 05 §9 complete"
+      ],
+      "spec": "05 §9"
+    },
+    {
+      "id": "M5-08",
+      "milestone": "M5",
+      "title": "Performance budget",
+      "points": 4,
+      "labels": [
+        "type:test",
+        "area:participant"
+      ],
+      "depends_on": [
+        "M3-04"
+      ],
+      "acceptance": [
+        "Lighthouse mobile ≥ 90 on the participant page; JS < 30 KB; font subsetting"
+      ],
+      "spec": "04 §8"
+    },
+    {
+      "id": "M5-09",
+      "milestone": "M5",
+      "title": "Small screens and zoom",
+      "points": 2,
+      "labels": [
+        "type:test",
+        "area:design-system"
+      ],
+      "depends_on": [],
+      "acceptance": [
+        "360 px wide, 200 % zoom, safe areas on iPhone"
+      ],
+      "spec": "05 §4"
+    },
+    {
+      "id": "M5-10",
+      "milestone": "M5",
+      "title": "Security review",
+      "points": 3,
+      "labels": [
+        "type:test",
+        "security"
+      ],
+      "depends_on": [],
+      "acceptance": [
+        "CSRF, rate limits, headers, RLS bypass attempts, token/cookie tampering"
+      ],
+      "spec": "04 §8"
+    },
+    {
+      "id": "M6-01",
+      "milestone": "M6",
+      "title": "Production environment",
+      "points": 3,
+      "labels": [
+        "type:ops",
+        "area:platform"
+      ],
+      "depends_on": [],
+      "acceptance": [
+        "Domain, Coolify production app, secrets, Resend production domain"
+      ],
+      "spec": "06 §3"
+    },
+    {
+      "id": "M6-02",
+      "milestone": "M6",
+      "title": "Production restore test",
+      "points": 2,
+      "labels": [
+        "type:ops",
+        "area:platform"
+      ],
+      "depends_on": [
+        "M6-01"
+      ],
+      "acceptance": [
+        "Restore last night's backup to a scratch DB and check it"
+      ],
+      "spec": "06 §3"
+    },
+    {
+      "id": "M6-03",
+      "milestone": "M6",
+      "title": "Seed production and load pilot groups",
+      "points": 2,
+      "labels": [
+        "type:ops",
+        "area:admin"
+      ],
+      "depends_on": [
+        "M6-01"
+      ],
+      "acceptance": [
+        "Church + admin seeded; pilot groups and leaders added"
+      ],
+      "spec": "03 §5"
+    },
+    {
+      "id": "M6-04",
+      "milestone": "M6",
+      "title": "User guides",
+      "points": 3,
+      "labels": [
+        "type:docs"
+      ],
+      "depends_on": [],
+      "acceptance": [
+        "'Cómo entrar' (staff), 'Cómo tomar asistencia' (leaders), WhatsApp message template"
+      ],
+      "spec": "06 §3"
+    },
+    {
+      "id": "M6-05",
+      "milestone": "M6",
+      "title": "Pilot onboarding with leaders",
+      "points": 2,
+      "labels": [
+        "type:ops"
+      ],
+      "depends_on": [
+        "M6-03",
+        "M6-04"
+      ],
+      "acceptance": [
+        "Short session; install the PWA on their phones"
+      ],
+      "spec": "06 §1"
+    },
+    {
+      "id": "M6-06",
+      "milestone": "M6",
+      "title": "Pilot follow-up (3 weeks)",
+      "points": 6,
+      "labels": [
+        "type:ops"
+      ],
+      "depends_on": [
+        "M6-05"
+      ],
+      "acceptance": [
+        "Weekly check-in; feedback triaged into issues"
+      ],
+      "spec": "06 §1"
+    },
+    {
+      "id": "M6-07",
+      "milestone": "M6",
+      "title": "Pilot bug-fix buffer",
+      "points": 16,
+      "labels": [
+        "type:bug"
+      ],
+      "depends_on": [
+        "M6-06"
+      ],
+      "acceptance": [
+        "Fix issues found during the pilot"
+      ],
+      "spec": "06 §1"
+    },
+    {
+      "id": "M6-08",
+      "milestone": "M6",
+      "title": "Go-live for all groups",
+      "points": 3,
+      "labels": [
+        "type:ops"
+      ],
+      "depends_on": [
+        "M6-07"
+      ],
+      "acceptance": [
+        "All groups and leaders loaded; announcement to leaders"
+      ],
+      "spec": "06 §1"
+    }
+  ]
+}
