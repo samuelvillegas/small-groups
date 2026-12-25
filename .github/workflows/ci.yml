@@ -5,6 +5,10 @@ on:
 
 env:
   DATABASE_URL: postgres://postgres:postgres@localhost:5432/small_groups
+  ORIGIN: http://localhost:4173
+  # CI-only throwaway value, not a real secret: Better Auth refuses to boot
+  # (even just for build-time module evaluation) without a real-looking one.
+  BETTER_AUTH_SECRET: ci-only-not-a-real-secret-q-QteBi8otnW2wwlVFDH8V9eXuVPspyjRI0
 
 jobs:
   ci:
