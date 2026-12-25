@@ -40,5 +40,14 @@ export default defineConfig(
 		// Override or add rule settings here, such as:
 		// 'svelte/button-has-type': 'error'
 		rules: {}
+	},
+	{
+		// BottomNav/Sidebar take their hrefs from role-based nav config (src/lib/ui/nav.ts).
+		// Those routes don't exist yet (they ship in later issues), so resolve() can't
+		// type-check them.
+		files: ['src/lib/ui/BottomNav.svelte', 'src/lib/ui/Sidebar.svelte'],
+		rules: {
+			'svelte/no-navigation-without-resolve': 'off'
+		}
 	}
 );
