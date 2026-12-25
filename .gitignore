@@ -25,3 +25,9 @@ vite.config.ts.timestamp-*
 
 # Editor
 .vscode/
+
+# Testing
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
