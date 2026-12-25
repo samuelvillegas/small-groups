@@ -52,6 +52,7 @@
 	"dependencies": {
 		"@fontsource-variable/bricolage-grotesque": "^6.0.0",
 		"@fontsource/instrument-serif": "^6.0.0",
+		"@lucide/svelte": "^1.96.0",
 		"better-auth": "^1.7.32",
 		"drizzle-orm": "^0.45.4",
 		"pg": "^8.23.1"
