@@ -8,6 +8,8 @@ declare global {
 		interface Locals {
 			user: Session['user'] | null;
 			session: Session['session'] | null;
+			church: { id: string; slug: string; name: string; timezone: string } | null;
+			membership: { isAdmin: boolean } | null;
 		}
 		// interface PageData {}
 		// interface PageState {}

@@ -4,8 +4,13 @@ on:
   pull_request:
 
 env:
-  # Matches the postgres service below; functional, not a secret.
+  # Matches the postgres service below; functional, not a secret. DATABASE_URL
+  # is the owning role, used to run migrations below. APP_DATABASE_URL is
+  # app_user, the non-owner role the running app connects as so row-level
+  # security applies (drizzle/0001_row_level_security.sql) — its password is
+  # the fixed dev/CI value that migration sets, same convention as DATABASE_URL.
   DATABASE_URL: postgres://postgres:postgres@localhost:5432/small_groups
+  APP_DATABASE_URL: postgres://app_user:app_user_dev_only@localhost:5432/small_groups
   # The three below are never real values and nothing is ever actually sent
   # or signed with them in CI: Better Auth and the Resend SDK both throw at
   # build-time module evaluation on an empty-looking value, so `vite build`
@@ -51,6 +56,9 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Migrate database
+        run: npm run db:migrate
 
       - name: Lint
         run: npm run lint

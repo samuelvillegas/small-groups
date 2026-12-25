@@ -7,6 +7,7 @@ services:
       - '5173:5173'
     environment:
       DATABASE_URL: postgres://postgres:postgres@db:5432/small_groups
+      APP_DATABASE_URL: ${APP_DATABASE_URL:-postgres://app_user:app_user_dev_only@db:5432/small_groups}
       ORIGIN: ${ORIGIN:-http://localhost:5173}
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-dev-only-insecure-secret-change-me}
       ATTENDANCE_LINK_SECRET: ${ATTENDANCE_LINK_SECRET:-dev-only-insecure-secret-change-me}
