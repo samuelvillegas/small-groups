@@ -4,11 +4,21 @@ on:
   pull_request:
 
 env:
+  # Matches the postgres service below; functional, not a secret.
   DATABASE_URL: postgres://postgres:postgres@localhost:5432/small_groups
-  ORIGIN: http://localhost:4173
-  # CI-only throwaway value, not a real secret: Better Auth refuses to boot
-  # (even just for build-time module evaluation) without a real-looking one.
-  BETTER_AUTH_SECRET: ci-only-not-a-real-secret-q-QteBi8otnW2wwlVFDH8V9eXuVPspyjRI0
+  # The three below are never real values and nothing is ever actually sent
+  # or signed with them in CI: Better Auth and the Resend SDK both throw at
+  # build-time module evaluation on an empty-looking value, so `vite build`
+  # (run by the test suite's own webServer) needs *something* real-looking,
+  # never anything that has to work. Kept as repo-level Variables (Settings →
+  # Secrets and variables → Actions → Variables), not hardcoded here and not
+  # GitHub Secrets, because they aren't sensitive — a real secret would go in
+  # Secrets instead, scoped to an Environment. The app's real production
+  # values live only in Coolify's runtime environment and never pass through
+  # GitHub Actions or a Docker image at all (see docs/spec/01 §5).
+  ORIGIN: ${{ vars.CI_ORIGIN }}
+  BETTER_AUTH_SECRET: ${{ vars.CI_BETTER_AUTH_SECRET }}
+  RESEND_API_KEY: ${{ vars.CI_RESEND_API_KEY }}
 
 jobs:
   ci:
