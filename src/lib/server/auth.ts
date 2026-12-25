@@ -1,13 +1,14 @@
-// Minimal Better Auth config (M0-12): just enough for the CLI to introspect and generate
-// auth-schema.ts (doc 03 §4.1). The real login flow (OTP sending via Resend) is issue #17/#18.
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { emailOTP } from 'better-auth/plugins';
 import { sveltekitCookies } from 'better-auth/svelte-kit';
 import { getRequestEvent } from '$app/server';
 import { env } from '$env/dynamic/private';
+import { Resend } from 'resend';
 import { db } from './db';
 import * as authSchema from './db/auth-schema';
+
+const resend = new Resend(env.RESEND_API_KEY);
 
 export const auth = betterAuth({
 	baseURL: env.ORIGIN, // e.g. https://grupos.app
@@ -37,10 +38,21 @@ export const auth = betterAuth({
 			allowedAttempts: 5,
 			disableSignUp: true, // only emails that staff added can log in
 			storeOTP: 'hashed',
+			// Better Auth requires a Promise-returning function here, but the send below is
+			// intentionally not awaited (see comment below).
+			// eslint-disable-next-line @typescript-eslint/require-await
 			async sendVerificationOTP({ email, otp, type }) {
 				if (type !== 'sign-in') return; // we only use sign-in codes
-				// Stub: actual sending via Resend is issue #18.
-				await Promise.resolve(console.log(`[auth] OTP for ${email}: ${otp}`));
+				// Better Auth does NOT send email itself: we do. Not awaited, as the Better Auth docs
+				// recommend, so response time doesn't reveal whether the email exists.
+				void resend.emails
+					.send({
+						from: 'Grupos de Conexión <codigos@grupos.app>',
+						to: email,
+						subject: `Tu código para entrar: ${otp}`,
+						text: `Tu código es ${otp}. Vence en 10 minutos. Si no lo pediste, ignora este correo.`
+					})
+					.catch((err) => console.error('otp email failed', err)); // reported to Sentry
 			}
 		}),
 		sveltekitCookies(getRequestEvent) // keep LAST: lets server-side auth.api calls set cookies
