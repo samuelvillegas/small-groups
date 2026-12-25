@@ -21,7 +21,9 @@
 		"lint": "prettier --check . && eslint .",
 		"format": "prettier --write .",
 		"test": "vitest run",
-		"test:e2e": "playwright test"
+		"test:e2e": "playwright test",
+		"db:generate": "drizzle-kit generate",
+		"db:migrate": "drizzle-kit migrate"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
@@ -31,6 +33,8 @@
 		"@sveltejs/vite-plugin-svelte": "^7.4.0",
 		"@tailwindcss/vite": "^4.3.5",
 		"@types/node": "^24.19.5",
+		"@types/pg": "^8.23.1",
+		"drizzle-kit": "^0.31.11",
 		"eslint": "^10.17.0",
 		"eslint-config-prettier": "^10.2.0",
 		"eslint-plugin-svelte": "^3.24.1",
@@ -47,6 +51,8 @@
 	},
 	"dependencies": {
 		"@fontsource-variable/bricolage-grotesque": "^6.0.0",
-		"@fontsource/instrument-serif": "^6.0.0"
+		"@fontsource/instrument-serif": "^6.0.0",
+		"drizzle-orm": "^0.45.4",
+		"pg": "^8.23.1"
 	}
 }
