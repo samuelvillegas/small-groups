@@ -31,6 +31,17 @@ npm run dev        # http://localhost:5173
 
 Before pushing, run `npm run format && npm run lint && npm run check`.
 
+## Docker
+
+`docker-compose.yml` runs PostgreSQL 18 (and the app, hot-reloading via `npm run dev`) for local development. It does not build the production image (see `docs/spec/01-architecture-and-stack.md` §5 and §6 for that).
+
+```sh
+cp .env.example .env   # fill in real values; .env is gitignored
+docker compose up      # Postgres on localhost:5432, app on localhost:5173
+```
+
+Postgres data persists in the `db-data` named volume; uploaded group photos persist in the `uploads` volume, mounted at `/data/uploads` (matching `UPLOADS_DIR`). To run only Postgres and keep using `npm run dev` on the host, use `docker compose up db`.
+
 ## Project notes
 
 - SvelteKit 3: the SvelteKit config (adapter, compiler options) lives in `vite.config.ts`; there is no `svelte.config.js`.

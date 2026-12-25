@@ -1,0 +1,45 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    ports:
+      - '5173:5173'
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@db:5432/small_groups
+      ORIGIN: ${ORIGIN:-http://localhost:5173}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-dev-only-insecure-secret-change-me}
+      ATTENDANCE_LINK_SECRET: ${ATTENDANCE_LINK_SECRET:-dev-only-insecure-secret-change-me}
+      DEVICE_COOKIE_SECRET: ${DEVICE_COOKIE_SECRET:-dev-only-insecure-secret-change-me}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      TZ: ${TZ:-UTC}
+      UPLOADS_DIR: /data/uploads
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - uploads:/data/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: small_groups
+    ports:
+      - '5432:5432'
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  db-data:
+  uploads:
