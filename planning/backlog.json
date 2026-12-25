@@ -56,7 +56,7 @@
     {
       "id": "M0-01",
       "milestone": "M0",
-      "title": "Create SvelteKit 2 + TypeScript project",
+      "title": "Create SvelteKit 3 + TypeScript project",
       "points": 2,
       "labels": [
         "type:infra",
@@ -64,7 +64,7 @@
       ],
       "depends_on": [],
       "acceptance": [
-        "SvelteKit 2 / Svelte 5, TypeScript strict, adapter-node",
+        "SvelteKit 3 / Svelte 5, TypeScript strict, adapter-node",
         "ESLint + Prettier + svelte-check scripts",
         "README with local setup"
       ],

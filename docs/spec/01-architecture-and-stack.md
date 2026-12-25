@@ -17,7 +17,7 @@
 
 | Area | Decision |
 |---|---|
-| Framework | **SvelteKit 2 / Svelte 5 + TypeScript**, `@sveltejs/adapter-node`, on **Node 24 LTS** |
+| Framework | **SvelteKit 3 / Svelte 5 + TypeScript**, `@sveltejs/adapter-node` 6, on **Node 24 LTS** |
 | Database | **PostgreSQL 18** (16+ works) + **Drizzle ORM** |
 | Hosting | **Hetzner Cloud VPS + Coolify** |
 | Staff login | **Better Auth** + **emailOTP** plugin: email + 6-digit code, no passwords, **180-day sessions** renewed with use |
@@ -33,7 +33,7 @@
 
 | Layer | Choice | Why |
 |---|---|---|
-| Framework | **SvelteKit 2 (Svelte 5) + TypeScript**, `@sveltejs/adapter-node` | Full-stack in one project (pages + API + form actions). Smallest JS bundles of the mainstream options, which matters for the attendance page. `adapter-node` gives a plain Node server, so no Vercel lock-in. |
+| Framework | **SvelteKit 3 (Svelte 5) + TypeScript**, `@sveltejs/adapter-node` 6. SvelteKit config lives in `vite.config.ts` (no `svelte.config.js`); `src/lib` is imported as `#lib` (package.json subpath imports), not `$lib`. | Full-stack in one project (pages + API + form actions). Smallest JS bundles of the mainstream options, which matters for the attendance page. `adapter-node` gives a plain Node server, so no Vercel lock-in. |
 | Runtime | **Node 24 LTS** in Docker | |
 | Styling | **Tailwind CSS v4** with the design tokens in `@theme` (doc 05) | Fast to match the canvas; tokens live in one place. |
 | Database | **PostgreSQL 18** | Relational data (churches → groups → people → meetings → attendance). Constraints enforce "no one counted twice". Row-level security keeps churches isolated. |
@@ -192,3 +192,4 @@ Migrations run at container start (`drizzle-kit migrate`) before the server boot
 | 15 dic | "Recordarme" as a signed cookie, nothing stored | Stored device table |
 | 15 dic | No leader reminders in v1 (so no reminder job, no push) | Web push / email reminders |
 | 15 dic | Built for Chile: `America/Santiago`, `+56`, `es-CL` | — |
+| 25 dic | **SvelteKit 3** instead of 2: every 2.x release has open security advisories (incl. a high-severity open redirect in enhanced forms) fixed only in 3.1+; Better Auth supports Kit 3 | SvelteKit 2.70 (as first specced) |

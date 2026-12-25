@@ -26,7 +26,7 @@ Labels: `type:*` (feature, infra, ops, test, design, docs, bug), `area:*` (which
 
 | ID | Task | Pts | Depends on | Spec |
 |---|---|---|---|---|
-| M0-01 | Create SvelteKit 2 + TypeScript project | 2 | — | 01 §3 |
+| M0-01 | Create SvelteKit 3 + TypeScript project | 2 | — | 01 §3 |
 | M0-02 | Tailwind v4 theme, fonts and base styles | 3 | M0-01 | 05 §2–§7 |
 | M0-03 | Local dev with Docker Compose | 2 | M0-01 | 01 §5 |
 | M0-04 | Production Dockerfile and /healthz | 3 | M0-01, M0-10 | 01 §6 |
@@ -54,9 +54,9 @@ Labels: `type:*` (feature, infra, ops, test, design, docs, bug), `area:*` (which
 | M0-26 | Church isolation test harness | 3 | M0-14, M0-16 | 03 §2 |
 | M0-27 | E2E: log in with a code | 2 | M0-20 | 06 §1 |
 
-<details><summary><b>M0-01</b> · Create SvelteKit 2 + TypeScript project (2 pts)</summary>
+<details><summary><b>M0-01</b> · Create SvelteKit 3 + TypeScript project (2 pts)</summary>
 
-- [ ] SvelteKit 2 / Svelte 5, TypeScript strict, adapter-node
+- [ ] SvelteKit 3 / Svelte 5, TypeScript strict, adapter-node
 - [ ] ESLint + Prettier + svelte-check scripts
 - [ ] README with local setup
 
