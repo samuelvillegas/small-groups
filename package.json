@@ -24,7 +24,8 @@
 		"test:e2e": "playwright test",
 		"db:generate": "drizzle-kit generate",
 		"db:migrate": "drizzle-kit migrate",
-		"seed": "tsx scripts/seed.ts"
+		"seed": "tsx scripts/seed.ts",
+		"seed:demo": "tsx scripts/seed-demo.ts"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
