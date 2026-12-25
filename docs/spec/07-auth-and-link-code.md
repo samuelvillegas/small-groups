@@ -1,6 +1,6 @@
 # 07 · Auth & Attendance-Link Reference Code
 
-Reference implementation for the two security-sensitive parts: **staff login** (Better Auth email + 6-digit code, admins/leaders/asistentes only, added by email, no public sign-up) and the **public attendance link** (participants, no login, signed token open for the window chosen per meeting, names only, nothing stored). Checked against **better-auth 1.7.x** and SvelteKit 2 (needs `getRequestEvent`, SvelteKit ≥ 2.20). This is a starting point for the developer, not final code: type details may need adjusting when it's built.
+Reference implementation for the two security-sensitive parts: **staff login** (Better Auth email + 6-digit code, admins/leaders/asistentes only, added by email, no public sign-up) and the **public attendance link** (participants, no login, signed token open for the window chosen per meeting, names only, nothing stored). Checked against **better-auth 1.7.x** and SvelteKit 3 (uses `getRequestEvent` from `$app/server`; `src/lib` is imported as `#lib`, since Kit 3 removed `$lib`). This is a starting point for the developer, not final code: type details may need adjusting when it's built.
 
 ```bash
 npm i better-auth drizzle-orm pg resend
@@ -94,7 +94,7 @@ export type Session = typeof auth.$Infer.Session;
 
 ```ts
 // src/app.d.ts
-import type { Session } from '$lib/server/auth';
+import type { Session } from '#lib/server/auth';
 declare global {
   namespace App {
     interface Locals {
@@ -116,8 +116,8 @@ import { sequence } from '@sveltejs/kit/hooks';
 import { error, redirect, type Handle } from '@sveltejs/kit';
 import { building } from '$app/environment';
 import { svelteKitHandler } from 'better-auth/svelte-kit';
-import { auth } from '$lib/server/auth';
-import { findMembership } from '$lib/server/tenant';
+import { auth } from '#lib/server/auth';
+import { findMembership } from '#lib/server/tenant';
 
 const authHandle: Handle = async ({ event, resolve }) => {
   const s = await auth.api.getSession({ headers: event.request.headers });
@@ -188,7 +188,7 @@ create policy tenant_isolation on "group"
 ```ts
 // src/routes/(public)/+page.server.ts — "Correo" → Continuar
 import { redirect } from '@sveltejs/kit';
-import { auth } from '$lib/server/auth';
+import { auth } from '#lib/server/auth';
 
 export const actions = {
   default: async ({ request }) => {
@@ -205,8 +205,8 @@ export const actions = {
 // src/routes/(public)/entrar/codigo/+page.server.ts — the 6-digit code
 import { fail, redirect } from '@sveltejs/kit';
 import { APIError } from 'better-auth/api';
-import { auth } from '$lib/server/auth';
-import { homeFor } from '$lib/server/home';
+import { auth } from '#lib/server/auth';
+import { homeFor } from '#lib/server/home';
 
 export const actions = {
   default: async ({ request }) => {
@@ -479,8 +479,8 @@ export async function recallDevice(churchId: string, groupId: string, cookie: st
 // src/routes/(public)/a/[slug]/[token]/+page.server.ts
 import { fail } from '@sveltejs/kit';
 import { resolveLink, listParticipants, markPresent,
-         rememberDevice, recallDevice } from '$lib/server/attendance-link';
-import { rateLimit } from '$lib/server/rate-limit';
+         rememberDevice, recallDevice } from '#lib/server/attendance-link';
+import { rateLimit } from '#lib/server/rate-limit';
 
 const cookieName = (groupId: string) => `gc_dev_${groupId}`;
 const cookieOpts = { path: '/a', httpOnly: true, secure: true, sameSite: 'lax' as const, maxAge: 60 * 60 * 24 * 180 };
@@ -565,9 +565,9 @@ export function publish(meetingId: string, data: unknown) {
 
 ```ts
 // src/routes/c/[church]/api/meetings/[id]/stream/+server.ts
-import { subscribe } from '$lib/server/live';
-import { assertCan } from '$lib/server/can';
-import { withTenant } from '$lib/server/tenant';
+import { subscribe } from '#lib/server/live';
+import { assertCan } from '#lib/server/can';
+import { withTenant } from '#lib/server/tenant';
 
 export const GET = async ({ params, locals }) => {
   const groupId = await withTenant(locals.church!.id, async (tx) => { /* select meeting.groupId by params.id */ return '…'; });

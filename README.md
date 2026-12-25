@@ -6,4 +6,33 @@ A web app and PWA for a church's home groups: admins set up groups and leaders, 
 - **Backlog:** [`planning/BACKLOG.md`](planning/BACKLOG.md): milestones M0–M6, 104 tasks, story points (1 point = 1 hour). The source is `planning/backlog.json`; tickets are tracked in the GitHub Project.
 - **Design:** the Claude Design canvas linked from the specs.
 
-Stack: SvelteKit 2 + TypeScript, PostgreSQL + Drizzle, Better Auth (email + code), Resend, Hetzner + Coolify. See [doc 01](docs/spec/01-architecture-and-stack.md).
+Stack: SvelteKit 3 + TypeScript, PostgreSQL + Drizzle, Better Auth (email + code), Resend, Hetzner + Coolify. See [doc 01](docs/spec/01-architecture-and-stack.md).
+
+## Local setup
+
+Requirements: **Node 24 LTS** (see `.nvmrc`; `nvm use` picks it up) and npm.
+
+```sh
+npm install        # also runs `svelte-kit sync`
+npm run dev        # http://localhost:5173
+```
+
+## Scripts
+
+| Script            | What it does                                                              |
+| ----------------- | ------------------------------------------------------------------------- |
+| `npm run dev`     | Dev server with hot reload                                                |
+| `npm run build`   | Production build into `build/` (adapter-node)                             |
+| `npm start`       | Run the production build (`node build`, port 3000; set `PORT` / `ORIGIN`) |
+| `npm run preview` | Preview the production build with Vite                                    |
+| `npm run check`   | Typecheck with `svelte-check` (TypeScript strict)                         |
+| `npm run lint`    | Prettier check + ESLint                                                   |
+| `npm run format`  | Format everything with Prettier                                           |
+
+Before pushing, run `npm run format && npm run lint && npm run check`.
+
+## Project notes
+
+- SvelteKit 3: the SvelteKit config (adapter, compiler options) lives in `vite.config.ts`; there is no `svelte.config.js`.
+- Import from `src/lib` with `#lib/...` (package.json subpath imports). Kit 3 removed `$lib`.
+- UI strings are Spanish (Chile); the page `lang` is `es-CL`.
