@@ -23,6 +23,5 @@ Thumbs.db
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 
-# Editor (share only recommended extensions)
-.vscode/*
-!.vscode/extensions.json
+# Editor
+.vscode/
