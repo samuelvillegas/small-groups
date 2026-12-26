@@ -2,6 +2,7 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { APIError } from 'better-auth/api';
 import { auth } from '#lib/server/auth.js';
+import { homeFor } from '#lib/server/home.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = ({ url }) => {
@@ -23,8 +24,8 @@ export const actions: Actions = {
 			if (e instanceof APIError) return fail(400, { email, error: 'Código incorrecto o vencido' });
 			throw e;
 		}
-		// #21 owns real post-login routing (admin/grupos, grupo, or /sin-acceso); land at / for now.
-		redirect(303, '/');
+		const session = await auth.api.getSession({ headers: request.headers });
+		redirect(303, await homeFor(session!.user.id)); // admin → admin/grupos, leader/asistente → grupo, no role → /sin-acceso
 	},
 
 	resend: async ({ request }) => {
