@@ -11,10 +11,21 @@ import { church } from './db/schema';
 type MembershipRow = { church_id: string; slug: string; is_admin: boolean };
 
 export async function findMembership(userId: string, slug: string) {
+	return resolveMembership(userId, (row) => row.slug === slug);
+}
+
+// M0-21 (doc 07 §2, homeFor()): a staff member belongs to exactly one church
+// (doc 03 §0), so this is findMembership() without a slug to filter by — used
+// right after login, before the destination church is known.
+export async function findMembershipForUser(userId: string) {
+	return resolveMembership(userId, () => true);
+}
+
+async function resolveMembership(userId: string, pick: (row: MembershipRow) => boolean) {
 	const { rows } = await db.execute<MembershipRow>(
 		sql`select * from membership_for_user(${userId})`
 	);
-	const row = rows.find((r) => r.slug === slug);
+	const row = rows.find(pick);
 	if (!row) return null;
 
 	// membership_for_user() only checks church_membership.status, not
