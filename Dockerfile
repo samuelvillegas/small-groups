@@ -22,10 +22,12 @@ COPY . .
 # file, per docker's own SecretsUsedInArgOrEnv lint (a sound warning in
 # general, a false positive here — these are placeholders, not secrets).
 ARG BUILD_DATABASE_URL="postgres://build:build@localhost:5432/build"
+ARG BUILD_APP_DATABASE_URL="postgres://build:build@localhost:5432/build"
 ARG BUILD_ORIGIN="http://localhost:3000"
 ARG BUILD_BETTER_AUTH_SECRET="build-time-placeholder-not-a-real-secret"
 ARG BUILD_RESEND_API_KEY="re_build_time_placeholder_not_real"
 ENV DATABASE_URL=$BUILD_DATABASE_URL \
+    APP_DATABASE_URL=$BUILD_APP_DATABASE_URL \
     ORIGIN=$BUILD_ORIGIN \
     BETTER_AUTH_SECRET=$BUILD_BETTER_AUTH_SECRET \
     RESEND_API_KEY=$BUILD_RESEND_API_KEY
