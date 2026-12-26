@@ -1,0 +1,44 @@
+// Código de acceso: verify the 6-digit email-OTP code, or resend it (doc 02 §3.0b, doc 07).
+import { fail, redirect } from '@sveltejs/kit';
+import { APIError } from 'better-auth/api';
+import { auth } from '#lib/server/auth.js';
+import type { Actions, PageServerLoad } from './$types';
+
+export const load: PageServerLoad = ({ url }) => {
+	const email = url.searchParams.get('email');
+	if (!email) redirect(303, '/');
+	return { email };
+};
+
+export const actions: Actions = {
+	verify: async ({ request }) => {
+		const form = await request.formData();
+		const rawEmail = form.get('email');
+		const rawOtp = form.get('otp');
+		const email = (typeof rawEmail === 'string' ? rawEmail : '').trim().toLowerCase();
+		const otp = (typeof rawOtp === 'string' ? rawOtp : '').replace(/\D/g, '');
+		try {
+			await auth.api.signInEmailOTP({ body: { email, otp }, headers: request.headers }); // cookie via sveltekitCookies
+		} catch (e) {
+			if (e instanceof APIError) return fail(400, { email, error: 'Código incorrecto o vencido' });
+			throw e;
+		}
+		// #21 owns real post-login routing (admin/grupos, grupo, or /sin-acceso); land at / for now.
+		redirect(303, '/');
+	},
+
+	resend: async ({ request }) => {
+		const form = await request.formData();
+		const rawEmail = form.get('email');
+		const email = (typeof rawEmail === 'string' ? rawEmail : '').trim().toLowerCase();
+		try {
+			await auth.api.sendVerificationOTP({
+				body: { email, type: 'sign-in' },
+				headers: request.headers
+			});
+		} catch {
+			// same neutral handling as the email-entry screen: never reveal whether it worked
+		}
+		return { email, resent: true };
+	}
+};
