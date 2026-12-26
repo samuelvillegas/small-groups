@@ -8,11 +8,20 @@ import { Resend } from 'resend';
 import { db } from './db';
 import * as authSchema from './db/auth-schema';
 
-const resend = new Resend(env.RESEND_API_KEY);
+// These fall back to `process.env` because `$env/dynamic/private` is never
+// actually populated at runtime with the current @sveltejs/kit (3.7.0) +
+// @sveltejs/adapter-node (6.0.8) pair — see the longer comment in
+// src/lib/server/db/index.ts. Without it, Resend gets no key and Better
+// Auth gets no baseURL/secret, in every real deployment, not just tests.
+const resendApiKey = env.RESEND_API_KEY ?? process.env.RESEND_API_KEY;
+const origin = env.ORIGIN ?? process.env.ORIGIN;
+const betterAuthSecret = env.BETTER_AUTH_SECRET ?? process.env.BETTER_AUTH_SECRET;
+
+const resend = new Resend(resendApiKey);
 
 export const auth = betterAuth({
-	baseURL: env.ORIGIN, // e.g. https://grupos.app
-	secret: env.BETTER_AUTH_SECRET, // openssl rand -base64 32
+	baseURL: origin, // e.g. https://grupos.app
+	secret: betterAuthSecret, // openssl rand -base64 32
 	database: drizzleAdapter(db, { provider: 'pg', schema: authSchema }),
 
 	emailAndPassword: { enabled: false }, // no passwords

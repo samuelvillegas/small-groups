@@ -102,7 +102,15 @@
 				submitting = true;
 				return async ({ update }) => {
 					submitting = false;
-					await update();
+					// `navigate: false`: on a wrong code, the action's own result
+					// "location" is this URL's pathname + query, but `action="?/verify"`
+					// resolves to `?/verify` alone (a query-only href replaces the
+					// whole query string, doc'd browser behaviour, not SvelteKit),
+					// dropping `?email=...`. Without this flag, SvelteKit's `enhance`
+					// treats that as a different page, reloads, and `load` above
+					// redirects to "/" for the missing email — bouncing the user home
+					// instead of showing "Código incorrecto o vencido".
+					await update({ navigate: false });
 				};
 			}}
 		>
@@ -136,7 +144,18 @@
 		</form>
 
 		<div class="mt-4 flex items-center justify-between">
-			<form method="POST" action="?/resend" use:enhance>
+			<form
+				method="POST"
+				action="?/resend"
+				use:enhance={() => {
+					return async ({ update }) => {
+						// Same reason as the verify form above: keep the result on
+						// this page instead of navigating to the query-stripped
+						// action location.
+						await update({ navigate: false });
+					};
+				}}
+			>
 				<input type="hidden" name="email" value={data.email} />
 				<button
 					type="submit"
