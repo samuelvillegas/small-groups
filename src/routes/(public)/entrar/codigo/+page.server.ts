@@ -18,14 +18,21 @@ export const actions: Actions = {
 		const rawOtp = form.get('otp');
 		const email = (typeof rawEmail === 'string' ? rawEmail : '').trim().toLowerCase();
 		const otp = (typeof rawOtp === 'string' ? rawOtp : '').replace(/\D/g, '');
+		let userId: string;
 		try {
-			await auth.api.signInEmailOTP({ body: { email, otp }, headers: request.headers }); // cookie via sveltekitCookies
+			// Returns { token, user } directly; cookie is set via sveltekitCookies on the
+			// response. Don't re-fetch with auth.api.getSession(request.headers) — the
+			// incoming request never has the cookie that call just created, so it returns null.
+			const result = await auth.api.signInEmailOTP({
+				body: { email, otp },
+				headers: request.headers
+			});
+			userId = result.user.id;
 		} catch (e) {
 			if (e instanceof APIError) return fail(400, { email, error: 'Código incorrecto o vencido' });
 			throw e;
 		}
-		const session = await auth.api.getSession({ headers: request.headers });
-		redirect(303, await homeFor(session!.user.id)); // admin → admin/grupos, leader/asistente → grupo, no role → /sin-acceso
+		redirect(303, await homeFor(userId)); // admin → admin/grupos, leader/asistente → grupo, no role → /sin-acceso
 	},
 
 	resend: async ({ request }) => {

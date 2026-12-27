@@ -13,7 +13,7 @@
 // this email is still the one Better Auth has stored and still valid, so
 // reusing it is correct, not a workaround.
 import { expect, test } from '@playwright/test';
-import { E2E_ADMIN_EMAIL, MOCK_RESEND_BASE_URL } from './mock-resend.js';
+import { E2E_ADMIN_EMAIL, E2E_CHURCH_SLUG, MOCK_RESEND_BASE_URL } from './mock-resend.js';
 
 async function waitForOtp(email: string): Promise<string> {
 	let otp: string | null = null;
@@ -46,10 +46,8 @@ test.describe('log in with a code', () => {
 		}
 		await page.getByRole('button', { name: 'Entrar' }).click();
 
-		// #21 (post-login routing to admin/grupos, grupo, or Sin acceso) hasn't
-		// landed yet; +page.server.ts still redirects every successful
-		// verification to "/". Revisit this assertion once #21 merges.
-		await expect(page).toHaveURL('/');
+		// #21 landed: admin lands on admin/grupos (doc 02 §3.0, doc 07 §2).
+		await expect(page).toHaveURL(`/c/${E2E_CHURCH_SLUG}/admin/grupos`);
 	});
 
 	test('wrong code shows "Código incorrecto o vencido"', async ({ page }) => {
