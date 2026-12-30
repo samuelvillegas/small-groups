@@ -1,5 +1,6 @@
 // Declares every private, runtime (non-static) environment variable the app reads
-// via `$env/dynamic/private` (src/lib/server/db/index.ts, src/lib/server/auth.ts).
+// via `$env/dynamic/private` (src/lib/server/db/index.ts, src/lib/server/auth.ts,
+// src/lib/server/uploads.ts).
 //
 // In this @sveltejs/kit version, `$env/dynamic/private` (and its replacement,
 // `$app/env/private`) only exposes variables declared here — an undeclared name
@@ -26,5 +27,8 @@ export const variables = defineEnvVars({
 	},
 	RESEND_API_KEY: {
 		description: 'Resend API key used to send staff login codes.'
+	},
+	UPLOADS_DIR: {
+		description: 'Persistent volume for group photos and the church logo (doc 01 §5, doc 03 §6).'
 	}
 });

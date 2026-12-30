@@ -24,6 +24,9 @@ env:
   ORIGIN: ${{ vars.CI_ORIGIN }}
   BETTER_AUTH_SECRET: ${{ vars.CI_BETTER_AUTH_SECRET }}
   RESEND_API_KEY: ${{ vars.CI_RESEND_API_KEY }}
+  # M1-11: church logo uploads (doc 01 §5, doc 03 §6). Never read from in CI
+  # (no test writes a real file here), just needs to look set for `vite build`.
+  UPLOADS_DIR: /tmp/small-groups-uploads
 
 jobs:
   ci:
