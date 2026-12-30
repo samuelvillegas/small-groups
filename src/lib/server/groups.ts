@@ -7,7 +7,9 @@
 // other tenant-scoped query — RLS then limits "every group" to this church).
 import { and, asc, desc, eq, inArray, isNull, ne, sql } from 'drizzle-orm';
 import { assertCan } from './permissions';
+import { addStaff } from './staff';
 import { attendance, church, group, groupLeader, meeting, person, user } from './db/schema';
+import { withTenant } from './tenant';
 import type { db as DB } from './db';
 
 export type GroupStatus = 'activo' | 'baja' | 'sin_lider';
@@ -169,4 +171,125 @@ export async function listGroups(
 			item.name.toLowerCase().includes(term) ||
 			item.leaders.some((leader) => leader.name.toLowerCase().includes(term))
 	);
+}
+
+export interface LeaderCandidate {
+	name: string;
+	email: string;
+}
+
+/**
+ * Admin · Nuevo grupo's "pick an existing church member" leader field (doc 02
+ * §3.2, §3.0c). Candidates are `person` rows that already have a `user_id`
+ * (doc 03 §4.6) — i.e. people who are already staff (a leader or asistente
+ * somewhere) and so already have a Better Auth account `addStaff()` can look
+ * up by email. A plain `participante`/`visita` `person` row has no account
+ * yet, and `addStaff()`'s leader branch only re-homes an *existing* person
+ * row by matching on `userId` — picking one of those here would make it try
+ * to insert a second `person` row with the same (unique per church) email and
+ * fail, rather than promoting it. Deduplicated by (lowercased) email, since
+ * `group_leader.user_id` is unique and one account's `person` row can only
+ * live in one group at a time, but this still reads across all of them.
+ */
+export async function listLeaderCandidates(
+	tx: typeof DB,
+	locals: App.Locals
+): Promise<LeaderCandidate[]> {
+	await assertCan(tx, locals, 'group.manage');
+
+	const rows = await tx
+		.select({ fullName: person.fullName, email: person.email })
+		.from(person)
+		.where(
+			and(
+				isNull(person.removedAt),
+				sql`${person.email} is not null`,
+				sql`${person.userId} is not null`
+			)
+		)
+		.orderBy(asc(person.fullName));
+
+	const byEmail = new Map<string, LeaderCandidate>();
+	for (const row of rows) {
+		if (!row.email) continue;
+		const key = row.email.toLowerCase();
+		if (!byEmail.has(key)) byEmail.set(key, { name: row.fullName, email: row.email });
+	}
+	return [...byEmail.values()];
+}
+
+export type CreateGroupLeaderInput = { name: string; email: string };
+
+export interface CreateGroupInput {
+	name: string;
+	weekday: number;
+	/** "HH:MM:SS", as stored (doc 03 §4.4). */
+	startTime: string;
+	address: string;
+	/** 1–2 equal leaders (doc 02 §3.2): an existing member or a brand-new name + email. */
+	leaders: CreateGroupLeaderInput[];
+}
+
+/**
+ * Just the group insert, inside the caller's own `withTenant()` tx — used by
+ * {@link createGroup} and directly by tests (same pattern as `listGroups`).
+ */
+export async function insertGroup(
+	tx: typeof DB,
+	locals: App.Locals,
+	churchId: string,
+	input: Omit<CreateGroupInput, 'leaders'>
+): Promise<{ id: string }> {
+	await assertCan(tx, locals, 'group.manage');
+
+	const [row] = await tx
+		.insert(group)
+		.values({
+			churchId,
+			name: input.name,
+			weekday: input.weekday,
+			startTime: input.startTime,
+			address: input.address
+		})
+		.returning({ id: group.id });
+	if (!row) throw new Error('Group insert did not return a row');
+	return row;
+}
+
+/**
+ * Admin · Nuevo grupo (doc 02 §3.2): creates the group, then assigns each
+ * leader through {@link addStaff} — reused as-is rather than reimplementing
+ * the "find-or-create the account, upsert church_membership, group_leader and
+ * the lider `person` row" logic it already owns (doc 07 §4).
+ *
+ * The group insert runs in, and commits at the end of, its own
+ * `withTenant()` (via {@link insertGroup}) *before* any `addStaff()` call:
+ * `addStaff` opens its own separate `withTenant()` per leader (it isn't given
+ * a `tx` to join), on a different connection, so `group_leader`'s FK to
+ * `group` would fail to see an uncommitted group row from a still-open outer
+ * transaction. Group creation and leader assignment are therefore not one
+ * atomic transaction — same trade-off `addStaff` itself already accepts for
+ * its account lookup outside `withTenant()`. A failure partway through (e.g.
+ * the second leader's email taken elsewhere) leaves the group created with
+ * whichever leaders succeeded; the admin can finish from Editar grupo ›
+ * Cambiar líderes.
+ */
+export async function createGroup(
+	locals: App.Locals,
+	churchId: string,
+	actorUserId: string,
+	input: CreateGroupInput
+): Promise<{ id: string }> {
+	const row = await withTenant(churchId, (tx) => insertGroup(tx, locals, churchId, input));
+
+	for (const leader of input.leaders) {
+		await addStaff(churchId, actorUserId, {
+			role: 'leader',
+			groupId: row.id,
+			name: leader.name,
+			email: leader.email
+		});
+	}
+
+	return row;
 }
