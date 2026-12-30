@@ -37,6 +37,25 @@ export function formatDateLong(date: Date, timeZone: string = DEFAULT_TIMEZONE):
 	return buildDateString(date, { weekday: 'long', day: 'numeric', month: 'long' }, timeZone);
 }
 
+/**
+ * "Ahora" / "Hace 5 min" / "Hace 3 horas" / "Hace 2 días" (doc 02 §3.0b,
+ * Perfil's "Sesiones activas": each device shows when it was last used).
+ * `now` defaults to the current time but is injectable for tests.
+ */
+export function formatRelativeTime(date: Date, now: Date = new Date()): string {
+	const diffMs = now.getTime() - date.getTime();
+	const diffMin = Math.floor(diffMs / 60_000);
+
+	if (diffMin < 2) return 'Ahora';
+	if (diffMin < 60) return `Hace ${diffMin} min`;
+
+	const diffHours = Math.floor(diffMin / 60);
+	if (diffHours < 24) return `Hace ${diffHours} ${diffHours === 1 ? 'hora' : 'horas'}`;
+
+	const diffDays = Math.floor(diffHours / 24);
+	return `Hace ${diffDays} ${diffDays === 1 ? 'día' : 'días'}`;
+}
+
 /** "8:00 PM" */
 export function formatTime(date: Date, timeZone: string = DEFAULT_TIMEZONE): string {
 	const parts = new Intl.DateTimeFormat('es-CL', {

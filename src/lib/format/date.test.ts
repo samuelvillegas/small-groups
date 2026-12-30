@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_TIMEZONE, formatDateLong, formatDateShort, formatTime } from './date.js';
+import {
+	DEFAULT_TIMEZONE,
+	formatDateLong,
+	formatDateShort,
+	formatRelativeTime,
+	formatTime
+} from './date.js';
 
 describe('DEFAULT_TIMEZONE', () => {
 	it('is the church default (doc 01)', () => {
@@ -47,5 +53,30 @@ describe('formatTime', () => {
 	it('formats noon as "12:00 PM"', () => {
 		const date = new Date('2025-12-11T12:00:00-03:00');
 		expect(formatTime(date)).toBe('12:00 PM');
+	});
+});
+
+describe('formatRelativeTime', () => {
+	const now = new Date('2025-12-11T20:00:00-03:00');
+
+	it('shows "Ahora" for under 2 minutes', () => {
+		expect(formatRelativeTime(new Date(now.getTime() - 30_000), now)).toBe('Ahora');
+		expect(formatRelativeTime(new Date(now.getTime() - 119_000), now)).toBe('Ahora');
+	});
+
+	it('shows minutes under an hour', () => {
+		expect(formatRelativeTime(new Date(now.getTime() - 5 * 60_000), now)).toBe('Hace 5 min');
+	});
+
+	it('shows singular and plural hours', () => {
+		expect(formatRelativeTime(new Date(now.getTime() - 60 * 60_000), now)).toBe('Hace 1 hora');
+		expect(formatRelativeTime(new Date(now.getTime() - 3 * 60 * 60_000), now)).toBe('Hace 3 horas');
+	});
+
+	it('shows singular and plural days', () => {
+		expect(formatRelativeTime(new Date(now.getTime() - 24 * 60 * 60_000), now)).toBe('Hace 1 día');
+		expect(formatRelativeTime(new Date(now.getTime() - 3 * 24 * 60 * 60_000), now)).toBe(
+			'Hace 3 días'
+		);
 	});
 });
